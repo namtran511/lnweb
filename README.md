@@ -2,6 +2,10 @@
 
 **Diện mạo văn xuôi đương đại Việt Nam**
 
+### [Mở tạp chí trực tuyến ↗](https://namtran511.github.io/lnweb/)
+
+Đọc trực tiếp trên điện thoại hoặc máy tính, không cần đăng nhập.
+
 Tạp chí văn học điện tử gồm bốn chuyên mục và sáu bài viết về văn xuôi Việt Nam sau 1975.
 
 ## Đọc trên máy
