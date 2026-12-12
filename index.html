@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7eeda">
+  <title>Mạch Văn — Diện mạo văn xuôi đương đại Việt Nam</title>
+  <meta name="description" content="Tạp chí văn học Mạch Văn, số 01. Cùng đọc về văn xuôi Việt Nam sau 1975 qua những tác phẩm, thước phim và chân dung nhà văn.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" as="image" href="assets/river.webp">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="issue.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body id="home">
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="logo" href="#home"><img src="assets/mark.svg" alt="">Mạch Văn</a>
+      <nav aria-label="Điều hướng chính">
+        <a href="#home" class="active">Trang chủ</a>
+        <div class="menu-area">
+          <button id="sectionsToggle" aria-expanded="false" aria-controls="menu">Chuyên mục <i data-icon="down"></i></button>
+          <div id="menu" hidden></div>
+        </div>
+        <a href="#articles">Bài viết</a>
+        <button data-open="editors">Ban biên tập</button>
+      </nav>
+      <div class="utilities">
+        <button data-open="search" aria-label="Tìm kiếm" title="Tìm kiếm"><i data-icon="search"></i></button>
+        <span class="divider"></span>
+        <button data-open="saved" aria-label="Bài viết đã lưu" title="Bài viết đã lưu"><i data-icon="bookmark"></i><span>Đã lưu</span></button>
+        <button data-open="mobile" class="mobile-only" aria-label="Menu"><i data-icon="menu"></i></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="name">
+      <div class="landscape"></div>
+      <div class="wrap">
+        <div class="edition">Tạp chí văn học <span></span> Số 01</div>
+        <h1 id="name">Diện mạo văn xuôi<br><em>đương đại</em> Việt Nam</h1>
+        <p>Từ bãi bồi trong <em>Bến&nbsp;quê</em> đến những dòng sông Nam&nbsp;Bộ, văn xuôi Việt&nbsp;Nam đã đổi thay ra sao sau 1975?</p>
+        <div class="actions">
+          <button class="primary" data-read="0"><i data-icon="book"></i>Đọc ngay</button>
+          <button class="outline" data-open="toc"><i data-icon="list"></i>Mục lục</button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap chapters" id="sections">
+      <h2>Chuyên mục</h2>
+      <div id="chapter-grid"></div>
+    </section>
+    <section class="wrap collection" id="articles">
+      <h2>Bài viết trong số</h2>
+      <div class="article-list"></div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="logo" href="#home"><img src="assets/mark.svg" alt="">Mạch Văn</a>
+      <button data-open="editors">Ban biên tập</button>
+      <a href="#home">Về đầu trang <i data-icon="up"></i></a>
+    </div>
+  </footer>
+  <dialog aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <div class="toolbar"></div>
+      <div class="scroll" tabindex="0"></div>
+    </div>
+  </dialog>
+  <div role="status" class="toast"></div>
+</body>
+</html>
