@@ -34,7 +34,7 @@ function saveButton(i) {
   return `<button data-save="${i}" title="${label}" aria-label="${label}" aria-pressed="${saved.has(i)}">${icon('bookmark')}</button>`
 }
 function meta(a) {
-  return [a.author, a.minutes+' phút đọc'].filter(Boolean).join(' &nbsp;·&nbsp; ')
+  return a.minutes+' phút đọc'
 }
 function articleCard(i) {
   const a = articles[i]
@@ -74,7 +74,7 @@ updateNav()
 
 const modal = $('dialog'), scrollArea = $('.scroll'), bar = $('.toolbar')
 const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/\s+/g,' ').trim()
-const searchIndex = articles.map(a => normalize([a.title, a.subtitle, a.author, sections[a.section], a.body.replace(/<[^>]+>/g,'')].join(' ')))
+const searchIndex = articles.map(a => normalize([a.title, a.subtitle, sections[a.section], a.body.replace(/<[^>]+>/g,'')].join(' ')))
 let view, previous = [], fontSize = storage.get('font', 19), closeTimer, noticeTimer
 function rows(indexes) {
   return indexes.map(i => {
@@ -91,7 +91,7 @@ function search() {
   const q = normalize($('#query').value)
   const matches = ids.filter(i => searchIndex[i].includes(q))
   $('#results').innerHTML = `<div class="results-label" role="status">${matches.length} bài viết</div>` +
-    (matches.length ? rows(matches) : '<p class="empty">Không tìm thấy bài viết. Hãy thử tên tác giả hoặc tác phẩm khác.</p>')
+    (matches.length ? rows(matches) : '<p class="empty">Không tìm thấy bài viết. Hãy thử tên nhà văn hoặc tác phẩm khác.</p>')
 }
 function reading(i) {
   const a = articles[i]
@@ -122,6 +122,7 @@ function updateProgress() {
 }
 scrollArea.addEventListener('scroll', updateProgress)
 function openView(type, id, restore, replace = false) {
+  clearNote()
   clearTimeout(closeTimer)
   modal.classList.remove('closing')
   if (modal.open && !replace && !restore) {
@@ -137,7 +138,7 @@ function openView(type, id, restore, replace = false) {
       break
     case 'search':
       title = 'Tìm kiếm'
-      body = `<label class="searchbox">${icon('search')}<input id="query" type="search" placeholder="Tên bài, tác giả, từ khóa…" aria-label="Tìm trong tạp chí"></label><div id="results"></div>`
+      body = `<label class="searchbox">${icon('search')}<input id="query" type="search" placeholder="Tên bài, nhà văn, từ khóa…" aria-label="Tìm trong tạp chí"></label><div id="results"></div>`
       break
     case 'toc':
       title = 'Mục lục'
@@ -157,12 +158,12 @@ function openView(type, id, restore, replace = false) {
         `<div class="empty">${icon('bookmark')}<p>Chưa có bài viết nào được lưu.</p>Nhấn biểu tượng đánh dấu trên bài viết để đọc lại tại đây.</div>`
       break
     case 'mobile':
-      title = 'Mạch Văn'
+      title = 'Miền văn'
       body = '<div class="links"><a href="#home">Trang chủ</a><a href="#sections">Chuyên mục</a><a href="#articles">Bài viết</a><button data-open="toc">Mục lục</button><button data-open="editors">Ban biên tập</button></div>'
   }
   modal.classList.toggle('reader',type === 'read')
   bar.innerHTML = (previous.length ? `<button data-back aria-label="Quay lại">${icon('left')}</button>` : '') +
-    `<span class="toolbar-title">Mạch Văn <b>✦</b> Số 01</span>${controls}
+    `<span class="toolbar-title">Miền văn <b>✦</b> Số 01</span>${controls}
     <button data-close aria-label="Đóng">${icon('close')}</button>`
   scrollArea.innerHTML = `<div class="sheet">${title ? `<h2 id="dialog-title">${title}</h2>` : ''}${body}</div>`
   if (!modal.open) modal.showModal()
@@ -172,11 +173,15 @@ function openView(type, id, restore, replace = false) {
     search()
     $('#query').focus({preventScroll:true})
   } else scrollArea.focus({preventScroll:true})
-  if (type === 'read') adjustFont(0)
+  if (type === 'read') {
+    adjustFont(0)
+    bindNotes()
+  }
   scrollArea.scrollTop = restore?.top ?? 0
   updateProgress()
 }
 function closeView() {
+  clearNote()
   modal.classList.add('closing')
   previous = []
   closeTimer = setTimeout(() => {
@@ -189,9 +194,11 @@ modal.oncancel = e => { e.preventDefault(); closeView() }
 modal.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !e.isComposing) {
     e.preventDefault()
+    if (shown) return clearNote()
     closeView()
   }
 })
+
 function toggleSaved(i) {
   if (saved.has(i)) saved.delete(i)
   else saved.add(i)
@@ -221,3 +228,92 @@ document.addEventListener('click', event => {
   else if ('size' in d) adjustFont(+d.size)
   else if ('turn' in d) openView('read', +d.turn, null, true)
 })
+
+const note = document.createElement('aside')
+note.id = 'photo-note'
+note.hidden = true
+note.innerHTML = '<small>Tư liệu đọc thêm</small><button aria-label="Đóng tư liệu">'+icon('close')+'</button><h3></h3><p></p><a target="_blank" rel="noopener"></a>'
+modal.append(note)
+let shown, noteTimer, pinned
+function clearNote() {
+  clearTimeout(noteTimer)
+  shown?.setAttribute('aria-expanded','false')
+  shown = null
+  pinned = false
+  note.hidden = true
+}
+function later() {
+  clearTimeout(noteTimer)
+  if (!pinned) noteTimer = setTimeout(clearNote,850)
+}
+function placeNote() {
+  if (!shown) return
+  const box = modal.getBoundingClientRect()
+  const photo = shown.getBoundingClientRect()
+  const gap = (innerWidth - box.width)/2
+  const narrow = gap < 234
+  const left = shown.dataset.side === 'left'
+  const width = narrow ? Math.min(305,innerWidth-32) : Math.min(305,gap-28)
+  note.style.width = width+'px'
+  note.style.left = (narrow ? (left?12:box.width-width-12) : (left?-width-14:box.width+14))+'px'
+  const mid = photo.top+photo.height/2
+  const y = narrow ? (mid>innerHeight/2 ? photo.top-note.offsetHeight-10 : photo.bottom+10) : mid-note.offsetHeight/2
+  note.style.top = (Math.max(12,Math.min(y,innerHeight-note.offsetHeight-12))-box.top)+'px'
+}
+function displayNote(button) {
+  clearTimeout(noteTimer)
+  if (shown===button) return
+  clearNote()
+  shown=button
+  const [title,body,source,url] = photoNotes[button.closest('figure').dataset.photo]
+  button.setAttribute('aria-expanded','true')
+  note.querySelector('h3').textContent=title
+  note.querySelector('p').textContent=body
+  const link=note.querySelector('a')
+  link.href=url
+  link.textContent=source+' ↗'
+  note.hidden=false
+  placeNote()
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    note.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:230,easing:'ease-out'})
+}
+function bindNotes() {
+  scrollArea.querySelectorAll('figure[data-photo]').forEach((fig,i)=>{
+    const img=fig.querySelector('img')
+    const button=document.createElement('button')
+    button.className='photo-info'
+    const paired=fig.parentElement.childElementCount>1
+    button.dataset.side = (paired ? fig.previousElementSibling : i%2) ? 'right':'left'
+    button.setAttribute('aria-label','Tư liệu về '+img.alt)
+    button.setAttribute('aria-controls',note.id)
+    button.setAttribute('aria-expanded','false')
+    img.replaceWith(button)
+    button.append(img)
+    button.onpointerenter=button.onpointermove=e=>{
+      if (e.pointerType!=='touch') displayNote(button)
+    }
+    button.onpointerleave=later
+    button.onfocus=()=>{if(button.matches(':focus-visible'))displayNote(button)}
+    button.onclick=e=>{
+      if(shown===button && pinned)return clearNote()
+      displayNote(button)
+      pinned=true
+      if(!e.detail)note.querySelector('a').focus({preventScroll:true})
+    }
+  })
+}
+note.onpointerenter=()=>clearTimeout(noteTimer)
+note.onpointerleave=later
+note.querySelector('button').onclick=clearNote
+scrollArea.addEventListener('scroll',()=>{
+  if (!shown) return
+  const rect=shown.getBoundingClientRect(), viewport=scrollArea.getBoundingClientRect()
+  if(rect.bottom<=viewport.top||rect.top>=viewport.bottom)clearNote()
+  else placeNote()
+})
+window.addEventListener('resize',placeNote)
+for(const event of ['focusin','pointerdown']){
+  document.addEventListener(event,e=>{
+    if(shown&&!shown.contains(e.target)&&!note.contains(e.target)) clearNote()
+  })
+}

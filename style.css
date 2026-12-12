@@ -1,4 +1,4 @@
-/* Mạch Văn · Số 01 */
+/* Miền văn · Số 01 */
 :root {
   --ink:#382317;
   --brown:#603b28;
@@ -155,7 +155,7 @@ dialog.reader {width:min(876px,94vw)}
 .lead {font:italic 22px/1.55 var(--serif);color:var(--brown)}
 .reading .meta {padding-bottom:23px;border-bottom:1px solid var(--line);margin-bottom:26px}
 .text {font:400 var(--reading-size)/1.86 var(--serif);overflow-wrap:anywhere}
-.text p {margin:1.05em 0}
+.text p {margin:1.05em 0;text-align:justify;text-indent:2em}
 .text h3,.text h4 {font-weight:600;font-size:1.36em;line-height:1.45;margin:1.4em 0 .5em}
 .text h4 {font-size:1.12em}
 .text h3:last-of-type~p {font-size:.9em}
@@ -267,3 +267,18 @@ figcaption {font:italic 15px/1.55 var(--serif);margin:10px auto;color:var(--mute
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after,dialog::backdrop {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+@media(min-width:1024px) {
+  dialog.reader {width:clamp(550px,calc(100vw - 590px),876px)}
+}
+.photo-info {display:inline-block;position:relative;max-width:100%;cursor:help}
+.photo-info::after {content:'i';position:absolute;bottom:9px;right:9px;background:#fbf3e2ee;color:var(--brown);width:28px;height:28px;border-radius:50%;font:italic 600 18px/28px var(--serif);box-shadow:0 2px 7px #26160744}
+.photo-info[aria-expanded=true]::after {background:var(--brown);color:var(--paper)}
+#photo-note {position:absolute;z-index:5;max-height:calc(100dvh - 24px);overflow:auto;padding:21px 19px;background:var(--grain);border:1px solid var(--line);border-top:3px solid var(--rust);border-radius:5px;box-shadow:0 12px 38px #1c110b54;text-align:left}
+#photo-note small {font:600 10px var(--sans);letter-spacing:1.25px}
+#photo-note button {position:absolute;top:8px;right:7px;width:32px;height:32px;color:var(--muted)}
+#photo-note .icon {width:17px}
+#photo-note h3 {font:600 21px/1.32 var(--serif);letter-spacing:-.025em;margin:10px 0;color:var(--brown)}
+#photo-note p {font:400 16px/1.62 var(--serif)}
+#photo-note a {display:block;margin-top:14px;padding-top:12px;border-top:1px solid #bb997880;color:var(--rust);font:500 12px/1.6 var(--sans)}
+#photo-note a:hover {text-decoration:underline}
